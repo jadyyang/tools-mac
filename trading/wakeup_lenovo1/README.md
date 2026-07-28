@@ -5,12 +5,14 @@
 ```text
 macmini1 LaunchDaemon (08:20)
   → exchange-calendar /is-trading-day
+  → 调用失败：每 60 秒重试，最多调用 40 次
+  → 每连续失败 5 次发送一封报警邮件
   → 交易日：tools-shell/bin/wakeup lenovo1
   → Windows 自动登录
   → QMT 登录后自动启动
 ```
 
-日历服务请求失败、响应格式错误或日期不匹配时，脚本以非零状态退出，**不会发送 WOL**。
+HTTP 请求失败、超时、非 2xx、响应格式错误或日期不匹配都计为一次失败。连续失败 40 次后，脚本以非零状态退出，**不会发送 WOL**。
 
 ## Windows 前置条件
 
@@ -57,6 +59,30 @@ sudo pmset -a sleep 0
 
 若日历服务入口变更，更新 `wakeup_lenovo1.sh` 中的 `CALENDAR_BASE_URL`。
 
+## 报警邮件配置
+
+邮件配置保存在脚本同目录的 `.env` 中。该文件包含 SMTP 授权码，已被同目录的 `.gitignore` 忽略，不应提交到 Git。
+
+首次部署时：
+
+```bash
+cd /Users/jadyyang/code/repos/tools-mac/trading/wakeup_lenovo1
+cp .env.example .env
+chmod 600 .env
+```
+
+然后在 `.env` 中配置：
+
+```text
+SENDER_EMAIL="发件邮箱"
+SENDER_EMAIL_PWD="SMTP 授权码"
+SMTP_SERVER="SMTP 服务器"
+SMTP_PORT="465"
+RECEIVER_EMAIL="收件邮箱"
+```
+
+每连续失败 5 次会尝试发送一封报警邮件，即第 5、10、15……40 次失败时发送。报警邮件发送失败不会中断接口重试，但会写入错误日志。
+
 ## 安装或重装
 
 以下命令必须在 **macmini1** 上执行。
@@ -64,6 +90,7 @@ sudo pmset -a sleep 0
 ```bash
 cd /Users/jadyyang/code/repos/tools-mac
 chmod +x trading/wakeup_lenovo1/wakeup_lenovo1.sh
+chmod 600 trading/wakeup_lenovo1/.env
 
 sudo install -o root -g wheel -m 644 \
   trading/wakeup_lenovo1/me.jadyyang.wakeup_lenovo1.plist \
