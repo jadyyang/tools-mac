@@ -8,7 +8,7 @@ function M.start(settings)
     if event == events.screensDidLock
         or event == events.screensDidSleep
         or event == events.systemWillSleep then
-      for _, name in ipairs(settings.closeOnLock) do
+      for _, name in ipairs(settings.apps) do
         local app = hs.application.find(name)
         if app then app:kill() end
       end

@@ -9,13 +9,13 @@ local function isWeekday()
 end
 
 local function openWindowsApp()
-  if not hs.application.launchOrFocus(settings.windowsApp) then
+  if not hs.application.launchOrFocus(settings.app) then
     hs.notify.show("交易日启动失败", "", "无法打开 Windows App")
   end
 end
 
 local function run()
-  local hour, minute = settings.calendarTime:match("^(%d%d):(%d%d)$")
+  local hour, minute = settings.time:match("^(%d%d):(%d%d)$")
   local date = os.date("*t")
   local scheduled = os.time({year=date.year, month=date.month, day=date.day,
     hour=tonumber(hour), min=tonumber(minute), sec=0})
@@ -42,11 +42,11 @@ local function run()
     if isTradingDay then openWindowsApp() end
   end
 
-  timeout = hs.timer.doAfter(settings.calendarTimeoutSeconds, function()
+  timeout = hs.timer.doAfter(settings.timeoutSeconds, function()
     decide(isWeekday(), true)
   end)
 
-  local url = settings.calendarEndpoint .. "?date=" .. today .. "&exchange=SSE"
+  local url = settings.endpoint .. "?date=" .. today .. "&exchange=SSE"
   hs.http.asyncGet(url, nil, function(status, body)
     if finished then return end
     if status == 200 then
@@ -65,8 +65,8 @@ end
 function M.start(config)
   if schedule then return end
   settings = config
-  assert(settings.calendarTime:match("^%d%d:%d%d$"))
-  schedule = hs.timer.doAt(settings.calendarTime, "1d", run)
+  assert(settings.time:match("^%d%d:%d%d$"))
+  schedule = hs.timer.doAt(settings.time, "1d", run)
 end
 
 return M

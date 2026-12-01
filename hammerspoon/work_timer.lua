@@ -4,7 +4,7 @@ local timers = {}
 local active = false
 local generation = 0
 local settings
-local reminder
+local reminder = require("reminder")
 
 local function cancel()
   generation = generation + 1
@@ -17,7 +17,7 @@ end
 
 local function begin()
   if active then return end
-  local duration = settings.workMinutes * 60
+  local duration = settings.minutes * 60
   local minuteWarning = settings.warningMinutes * 60
   local secondWarning = settings.warningSeconds
   active = true
@@ -44,11 +44,10 @@ local function begin()
   }
 end
 
-function M.start(config, alerts)
+function M.start(config)
   if watcher then return end
   settings = config
-  reminder = alerts
-  assert(settings.workMinutes * 60 > settings.warningMinutes * 60)
+  assert(settings.minutes * 60 > settings.warningMinutes * 60)
   assert(settings.warningMinutes * 60 > settings.warningSeconds)
   local events = hs.caffeinate.watcher
   watcher = events.new(function(event)

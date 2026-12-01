@@ -10,8 +10,8 @@ end
 
 function M.start(settings)
   locked = screenIsLocked()
-  if settings.speechEnabled then
-    speaker = hs.speech.new(settings.speechVoice) or hs.speech.new()
+  if settings.enabled then
+    speaker = hs.speech.new(settings.voice) or hs.speech.new()
   end
 
   local events = hs.caffeinate.watcher
