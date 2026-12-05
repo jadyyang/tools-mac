@@ -22,5 +22,5 @@ require("battery_alerts").start({
 })
 
 require("lock_apps").start({
-  apps = {"汽水音乐"},
+  apps = {"汽水音乐", "QQ音乐"},
 })
